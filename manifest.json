@@ -1,0 +1,25 @@
+{
+  "name": "Tetőfedő Helyszíni Felmérő",
+  "short_name": "Tető Felmérő",
+  "description": "100% offline helyszíni tetőfelmérő, napi brigád napló és jármű/utánfutó szervizkezelő alkalmazás",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#162B3E",
+  "theme_color": "#162B3E",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
