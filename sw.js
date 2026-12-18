@@ -1,5 +1,5 @@
-// Tetőfedő Helyszíni Felmérő — Offline PWA Service Worker (v9.54 Terepi + Napi Napló)
-const CACHE_NAME = "teto-felmero-lite-v9-54";
+// Tetőfedő Helyszíni Felmérő — Offline PWA Service Worker (v9.55 Terepi + Napi Napló)
+const CACHE_NAME = "teto-felmero-lite-v9-55";
 const CORE_ASSETS = [
   "./",
   "./index.html",

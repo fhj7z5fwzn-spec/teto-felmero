@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="icon" type="image/png" href="./icon-180.png">
-<title>Tetőfedő Helyszíni Felmérő &amp; Napi Napló (v9.54)</title>
+<title>Tetőfedő Helyszíni Felmérő &amp; Napi Napló (v9.55)</title>
 <style>
   :root {
     --navy: #162B3E;
@@ -405,7 +405,7 @@
   .m-toast.warn { background: #B45309; }
   .m-toast.err { background: #B91C1C; }
 
-  /* ===== NAPI JELENTÉS & BRIGÁD MODUL (v9.54) ===== */
+  /* ===== NAPI JELENTÉS & BRIGÁD MODUL (v9.55) ===== */
   .hero-daily-btn {
     width: 100%; border: none; border-radius: 15px;
     background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
@@ -659,7 +659,7 @@
 
   @media print {
     html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
-    .splash-screen, .app-view, .m-toast, #sketchModal, #fleetEditModal, #fleetDoneModal { display: none !important; }
+    .splash-screen, .app-view, .m-toast, #sketchModal, #fleetEditModal, #fleetDoneModal, #fleetCalSyncModal { display: none !important; }
     #nnPrintModal.open {
       position: static !important; display: block !important; background: #fff !important;
       height: auto !important; inset: auto !important;
@@ -673,7 +673,7 @@
   }
 
 
-  /* ===== FLOTTA / JÁRMŰVEK & UTÁNFUTÓK MODUL (v9.54) ===== */
+  /* ===== FLOTTA / JÁRMŰVEK & UTÁNFUTÓK MODUL (v9.55) ===== */
   .hero-fleet-btn {
     width: 100%; border: none; border-radius: 15px;
     background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);
@@ -853,6 +853,45 @@
   .fl-log-item.k-vig { border-left-color: #7C3AED; }
   .fl-log-item.k-other { border-left-color: #0F766E; }
 
+
+  /* ===== ÉLŐ GOOGLE NAPTÁR SZINKRON (v9.55) ===== */
+  .fl-sync-pill {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .fl-sync-pill.ok { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+  .fl-sync-pill.pending { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+  .fl-sync-pill.err { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+  [data-theme="dark"] .fl-sync-pill.ok { background: rgba(22,163,74,0.22); border-color: rgba(134,239,172,0.4); color: #86EFAC; }
+  [data-theme="dark"] .fl-sync-pill.pending { background: rgba(217,119,6,0.24); border-color: rgba(252,211,77,0.4); color: #FDE68A; }
+  [data-theme="dark"] .fl-sync-pill.err { background: rgba(220,38,38,0.24); border-color: rgba(248,113,113,0.45); color: #FECACA; }
+
+  .fl-sync-box {
+    background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 10px 11px; margin-bottom: 10px; font-size: 12.5px; line-height: 1.4;
+  }
+  .fl-sync-url-box {
+    background: var(--surface-2); border: 1.5px dashed #2563EB; border-radius: 10px;
+    padding: 9px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; word-break: break-all; color: var(--text); margin-bottom: 8px;
+    user-select: all; -webkit-user-select: all;
+  }
+  .fl-code-box {
+    width: 100%; min-height: 150px; max-height: 220px; padding: 9px 10px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: #0F172A; color: #E2E8F0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; line-height: 1.4; resize: vertical;
+  }
+  .fl-step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #2563EB; color: #fff; font-size: 12px; font-weight: 900;
+    margin-right: 6px; flex-shrink: 0;
+  }
+
 </style>
 </head>
 <body>
@@ -868,7 +907,7 @@
   </div>
   <h1 class="splash-title" id="splashTitle">Tető Felmérő</h1>
   <div class="splash-sub">Felmérés · Állvány · Napi napló · Flotta</div>
-  <div class="splash-ver">v9.54 · Terepi + Napi Napló + Flotta</div>
+  <div class="splash-ver">v9.55 · Terepi + Napi Napló + Flotta</div>
   <div class="splash-bar-wrap"><div class="splash-bar-fill" id="splashBar"></div></div>
   <div class="splash-status" id="splashStatus">Indítás...</div>
 </div>
@@ -1643,6 +1682,7 @@
 
   <div class="m-status-strip">
     <span id="flStatusPill" class="pill pill-info">🚐 0 jármű</span>
+    <button type="button" class="fl-sync-pill" id="flCalSyncPill" onclick="flOpenCalSyncModal()">☁️ Naptár: nincs</button>
     <span id="flSaveLbl" style="color:var(--green);margin-left:auto;">✓ Mentve</span>
   </div>
 
@@ -1708,14 +1748,29 @@
     <!-- ===== ALMENÜ 3: SZERVIZNAPLÓ, NAPTÁR & MENTÉS ===== -->
     <section class="tab-pane" id="ftab-log">
       <div class="card" style="border-color:#2563EB;">
-        <h2 class="card-title" style="color:#1D4ED8;">📅 Naptár emlékeztetők (telefon naptárba)</h2>
-        <p style="margin:0 0 10px 0;font-size:12px;color:var(--muted);line-height:1.4;">
-          Offline mobil appnál a legbiztosabb riasztás a telefon saját naptára: 1 kattintással hozzáadható az ismétlődő havi 1. vasárnapi emlékeztető és az összes műszaki/matrica lejárat.
+        <h2 class="card-title" style="color:#1D4ED8;">
+          <span>☁️ Élő, automatikusan frissülő naptár</span>
+          <span class="fl-sync-pill" id="flCardSyncBadge">Nincs beállítva</span>
+        </h2>
+        <p style="margin:0 0 9px 0;font-size:12px;color:var(--muted);line-height:1.4;">
+          Google Apps Script alapú élő naptár URL: ha új autót veszel fel vagy megújítasz egy műszakit, az app magától frissíti a linket — az iPhone és édesapád naptára pedig automatikusan átveszi.
         </p>
+        <div class="fl-sync-box" id="flCalSyncSummaryBox" style="display:none;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button type="button" class="btn btn-primary" onclick="flExportFirstSundayIcs()">🗓 Hónap 1. vasárnapja 09:00 (.ics)</button>
-          <button type="button" class="btn btn-teal" onclick="flExportExpiriesIcs()">🔔 Műszakik &amp; matricák lejáratai (.ics)</button>
+          <button type="button" class="btn btn-primary" id="flCalSetupOpenBtn" onclick="flOpenCalSyncModal()">⚙️ Élő naptár beállítása (Google Script)</button>
+          <div class="grid-2" id="flCalActiveBtns" style="display:none;">
+            <button type="button" class="btn btn-green" style="font-size:13px;" id="flCalSyncNowBtn" onclick="flPushLiveCalendar({silent:false})">🔄 Szinkron most</button>
+            <button type="button" class="btn btn-teal" style="font-size:13px;" onclick="flCopyOrShareSubUrl()">📋 Link másolása</button>
+          </div>
+          <button type="button" class="btn" id="flCalConfigBtn2" style="display:none;font-size:13px;" onclick="flOpenCalSyncModal()">⚙️ Beállítások &amp; Google Script kód</button>
         </div>
+        <details style="margin-top:11px;border-top:1px dashed var(--border);padding-top:9px;">
+          <summary style="font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;">📅 Egyszeri kézi .ics letöltés (felhő nélkül)</summary>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
+            <button type="button" class="btn btn-sm" style="width:100%;" onclick="flExportFirstSundayIcs()">🗓 Hónap 1. vasárnapja 09:00 (.ics)</button>
+            <button type="button" class="btn btn-sm" style="width:100%;" onclick="flExportExpiriesIcs()">🔔 Műszakik &amp; matricák lejáratai (.ics)</button>
+          </div>
+        </details>
       </div>
 
       <div class="card">
@@ -1935,6 +1990,97 @@
   <div class="fl-modal-ftr">
     <button type="button" class="btn" onclick="flCloseDoneModal()">Mégse</button>
     <button type="button" class="btn btn-green" onclick="flSaveDoneAction()">✅ Mentés &amp; frissítés</button>
+  </div>
+</div>
+
+
+<!-- ==================== 7. GOOGLE APPS SCRIPT ÉLŐ NAPTÁR MODAL ==================== -->
+<div class="fs-modal" id="fleetCalSyncModal">
+  <div class="fs-hdr">
+    <h2>☁️ Élő Naptár (Google Apps Script)</h2>
+    <button type="button" class="m-hbtn" onclick="flCloseCalSyncModal()">✕ Bezárás</button>
+  </div>
+  <div class="fl-modal-body">
+    <div class="fl-modal-wrap">
+      <div class="card">
+        <h2 class="card-title"><span style="display:inline-flex;align-items:center;"><span class="fl-step-num">1</span> Google Script kód bemásolása</span></h2>
+        <p style="margin:0 0 8px 0;font-size:12px;color:var(--muted);line-height:1.4;">
+          Nyisd meg a <strong>script.google.com</strong> oldalt (számítógépen a legkényelmesebb) → <strong>Új projekt</strong> → töröld ki az ott lévő üres függvényt, és illeszd be ezt a kódot (a titkos kulcsaid már benne vannak!):
+        </p>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-primary" style="font-size:13px;" onclick="flCopyGasCode()">📋 Script másolása</button>
+          <button type="button" class="btn btn-teal" style="font-size:13px;" onclick="flShareGasCode()">📤 Küldés PC-re</button>
+        </div>
+        <details>
+          <summary style="font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;">👁️ Script kód megtekintése / kézi kijelölés</summary>
+          <textarea id="flGasCodePreview" class="fl-code-box" readonly style="margin-top:7px;"></textarea>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span style="display:inline-flex;align-items:center;"><span class="fl-step-num">2</span> Közzététel Webalkalmazásként</span></h2>
+        <div style="font-size:12.5px;color:var(--text);line-height:1.5;">
+          1. Kattints jobb felül az <strong>Üzembe helyezés → Új üzembe helyezés</strong> gombra.<br>
+          2. Típus (fogaskerék): <strong>Webalkalmazás</strong>.<br>
+          3. Végrehajtás: <strong>Saját magam</strong> · Hozzáférés: <strong>Bárki</strong>.<br>
+          4. Kattints az <strong>Üzembe helyezés</strong> gombra, engedélyezd a Google fiókoddal (<em>Speciális → Megnyitás</em>), majd másold ki a kapott <code>.../exec</code> webcímet!
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--teal);">
+        <h2 class="card-title"><span style="display:inline-flex;align-items:center;"><span class="fl-step-num">3</span> Webcím beillesztése &amp; szinkron</span></h2>
+        <div class="field">
+          <label>Google Apps Script Webalkalmazás URL (…/exec) *</label>
+          <input type="url" id="flCalUrlInp" placeholder="https://script.google.com/macros/s/.../exec" oninput="flRefreshSubUrlPreview()">
+        </div>
+
+        <label class="nn-switch-row" style="margin:10px 0 8px 0;">
+          <span>Automatikus szinkron minden változáskor</span>
+          <input type="checkbox" id="flCalAutoChk" checked>
+        </label>
+        <label class="nn-switch-row" style="margin-bottom:8px;">
+          <span>Hónap 1. vasárnapja (09:00 km-kör) is legyen benne</span>
+          <input type="checkbox" id="flCalSunChk" checked>
+        </label>
+        <label class="nn-switch-row" style="margin-bottom:8px;">
+          <span>Sürgős (≤ 1 500 km) olajcsere riasztás is kerüljön bele</span>
+          <input type="checkbox" id="flCalOilKmChk" checked>
+        </label>
+
+        <details style="margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;">
+          <summary style="font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;">🔑 Titkos kulcsok (ha másik telefonról / PC-ről másolod át)</summary>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="field">
+              <label>Írási kulcs (WRITE_KEY)</label>
+              <input type="text" id="flCalWriteKeyInp" oninput="flRefreshGasCodeAndPreview()">
+            </div>
+            <div class="field">
+              <label>Olvasási kulcs (READ_KEY)</label>
+              <input type="text" id="flCalReadKeyInp" oninput="flRefreshGasCodeAndPreview()">
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" style="width:100%;margin-top:6px;" onclick="flRegenerateCalKeys()">🎲 Új véletlen kulcsok generálása</button>
+        </details>
+      </div>
+
+      <div class="card" id="flCalSubUrlCard" style="display:none;border-color:#15803D;">
+        <h2 class="card-title" style="color:var(--green);">📲 Kész iPhone / Apa naptár feliratkozási link</h2>
+        <p style="margin:0 0 8px 0;font-size:12px;color:var(--muted);line-height:1.4;">
+          iPhone-on: <strong>Beállítások → Alkalmazások → Naptár → Naptárfiókok → Fiók hozzáadása → Egyéb → Előfizetett naptár hozzáadása</strong>, és illeszd be ezt a linket (a <em>Jelzések eltávolítása</em> maradjon <strong>KI</strong>):
+        </p>
+        <div class="fl-sync-url-box" id="flCalSubUrlText"></div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-green" style="font-size:13px;" onclick="flCopyOrShareSubUrl(false)">📋 Link másolása</button>
+          <button type="button" class="btn btn-primary" style="font-size:13px;" onclick="flCopyOrShareSubUrl(true)">📤 Küldés Apának</button>
+        </div>
+      </div>
+
+      <div id="flCalTestResultBox" class="fl-sync-box" style="display:none;"></div>
+    </div>
+  </div>
+  <div class="fl-modal-ftr">
+    <button type="button" class="btn" onclick="flCloseCalSyncModal()">Bezárás</button>
+    <button type="button" class="btn btn-green" id="flCalSaveTestBtn" onclick="flSaveAndTestCalSync()">💾 Mentés &amp; Szinkron</button>
   </div>
 </div>
 
@@ -2173,17 +2319,17 @@ function manualSaveNow() {
   if (CURRENT_VIEW === "editor") onFormChange();
   else persistSurveys();
   persistDailyData();
-  persistFleetData();
+  persistFleetData(true);
   toast("💾 Elmentve a telefonra!");
 }
 
-window.addEventListener("pagehide", () => { if (CURRENT_VIEW === "editor") onFormChange(); else persistSurveys(); persistDailyData(); persistFleetData(); });
-window.addEventListener("beforeunload", () => { if (CURRENT_VIEW === "editor") onFormChange(); else persistSurveys(); persistDailyData(); persistFleetData(); });
+window.addEventListener("pagehide", () => { if (CURRENT_VIEW === "editor") onFormChange(); else persistSurveys(); persistDailyData(); persistFleetData(true); });
+window.addEventListener("beforeunload", () => { if (CURRENT_VIEW === "editor") onFormChange(); else persistSurveys(); persistDailyData(); persistFleetData(true); });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
     if (CURRENT_VIEW === "editor") onFormChange(); else persistSurveys();
     persistDailyData();
-    persistFleetData();
+    persistFleetData(true);
   }
 });
 
@@ -2200,7 +2346,7 @@ function goHomeMenu() {
   if (CURRENT_VIEW === "editor") onFormChange();
   persistSurveys();
   persistDailyData();
-  persistFleetData();
+  persistFleetData(true);
   SELECTED_HOME_ID = ACTIVE_ID || (SURVEYS[0]?.id || "");
   showView("home");
 }
@@ -2982,7 +3128,7 @@ function buildSurveyExportPayload(surveyId = null) {
   if (!s) return null;
   return {
     schema: "tetofedo_mobile_survey_v1",
-    app_version: "v9.54",
+    app_version: "v9.55",
     exported_at: new Date().toISOString(),
     survey: { ...s, roof_totals: computeRoofTotals(s) },
   };
@@ -3118,7 +3264,7 @@ function setSplash(pct, text) {
 
 
 // =========================================================================
-// ===== NAPI JELENTÉS & BRIGÁD NAPLÓ MODUL (v9.54 — 100% OFFLINE) =========
+// ===== NAPI JELENTÉS & BRIGÁD NAPLÓ MODUL (v9.55 — 100% OFFLINE) =========
 // =========================================================================
 const LS_NN_WORKERS_KEY = "teto_mobile_nn_workers_v1";
 const LS_NN_LOGS_KEY = "teto_mobile_nn_logs_v1";
@@ -4518,7 +4664,7 @@ async function nnExportJson() {
   const ds = nnBuildExportDataset();
   const payload = {
     schema: "tetofedo_mobile_daily_v1",
-    app_version: "v9.54",
+    app_version: "v9.55",
     exported_at: new Date().toISOString(),
     period: ds.range,
     workers: NN_WORKERS,
@@ -4734,7 +4880,7 @@ async function nnExportCalendarIcs() {
 
 
 // =========================================================================
-// ===== FLOTTA / JÁRMŰVEK, UTÁNFUTÓK & SZERVIZ MODUL (v9.54 OFFLINE) ======
+// ===== FLOTTA / JÁRMŰVEK, UTÁNFUTÓK & SZERVIZ MODUL (v9.55 OFFLINE) ======
 // =========================================================================
 const LS_FL_VEHICLES_KEY = "teto_mobile_fl_vehicles_v1";
 const LS_FL_LOGS_KEY = "teto_mobile_fl_logs_v1";
@@ -4907,7 +5053,7 @@ function flEvalVehicle(v) {
   return { maxSev, mot, oil, vig, alerts, score };
 }
 
-function persistFleetData() {
+function persistFleetData(skipAutoSync = false) {
   const now = new Date();
   const tsLbl = `Mentve: ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
   idbSet(LS_FL_VEHICLES_KEY, FL_VEHICLES);
@@ -4919,6 +5065,11 @@ function persistFleetData() {
   const lbl = document.getElementById("flSaveLbl");
   if (lbl) lbl.textContent = "✓ " + tsLbl;
   renderHomeFleetSummary();
+  if (!skipAutoSync && FL_CAL_SYNC && FL_CAL_SYNC.url && FL_CAL_SYNC.autoSync) {
+    FL_CAL_SYNC.dirty = true;
+    flPersistCalSyncConfig();
+    flScheduleCalSync(1600);
+  }
 }
 
 function flMergeById(a, b) {
@@ -4948,6 +5099,7 @@ async function loadFleetData() {
   FL_VEHICLES = flMergeById(idbV, lsV);
   FL_LOGS = flMergeById(idbL, lsL).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   FL_LAST_WALK_YM = (await idbGet(LS_FL_LAST_WALK_KEY)) || safeLsGet(LS_FL_LAST_WALK_KEY) || "";
+  await flLoadCalSyncConfig();
   renderHomeFleetSummary();
 }
 
@@ -5691,6 +5843,7 @@ async function flShareSummaryText() {
 
 // ===== ALMENÜ 3: SZERVIZNAPLÓ, NAPTÁR (.ICS) & EXPORT =====
 function flRenderLogTab() {
+  flUpdateCalSyncBadges();
   const cntEl = document.getElementById("flLogCount");
   if (cntEl) cntEl.textContent = String(FL_LOGS.length);
 
@@ -5909,11 +6062,19 @@ async function flExportExcel() {
 async function flExportJson() {
   const payload = {
     schema: "tetofedo_mobile_fleet_v1",
-    app_version: "v9.54",
+    app_version: "v9.55",
     exported_at: new Date().toISOString(),
     vehicles: FL_VEHICLES,
     logs: FL_LOGS,
     lastWalkYm: FL_LAST_WALK_YM,
+    calSync: {
+      url: FL_CAL_SYNC.url,
+      writeKey: FL_CAL_SYNC.writeKey,
+      readKey: FL_CAL_SYNC.readKey,
+      autoSync: FL_CAL_SYNC.autoSync,
+      includeSunday: FL_CAL_SYNC.includeSunday,
+      includeUrgentOilKm: FL_CAL_SYNC.includeUrgentOilKm,
+    },
   };
   const fname = `flotta_mentes_${nnIsoDate(new Date()).replace(/-/g, "")}.json`;
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -5930,6 +6091,10 @@ async function flImportJson(file) {
       FL_LOGS = flMergeById(FL_LOGS, parsed.logs).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     }
     if (parsed.lastWalkYm && parsed.lastWalkYm > FL_LAST_WALK_YM) FL_LAST_WALK_YM = parsed.lastWalkYm;
+    if (parsed.calSync && typeof parsed.calSync === "object" && parsed.calSync.url && !FL_CAL_SYNC.url) {
+      FL_CAL_SYNC = { ...FL_CAL_SYNC, ...parsed.calSync, dirty: false };
+      flPersistCalSyncConfig();
+    }
     persistFleetData();
     flRenderList();
     flRenderLogTab();
@@ -5939,7 +6104,605 @@ async function flImportJson(file) {
   }
 }
 
-// ===== INDÍTÁS (v9.54 Terepi + Napi Napló + Flotta) =====
+
+// =========================================================================
+// ===== GOOGLE APPS SCRIPT ÉLŐ NAPTÁR SZINKRON (v9.55) ====================
+// =========================================================================
+const LS_FL_CAL_SYNC_KEY = "teto_mobile_fl_cal_sync_v1";
+
+let FL_CAL_SYNC = {
+  url: "",
+  writeKey: "",
+  readKey: "",
+  autoSync: true,
+  includeSunday: true,
+  includeUrgentOilKm: true,
+  lastSyncAt: "",
+  lastSyncEvents: 0,
+  lastSyncError: "",
+  dirty: false,
+};
+let FL_CAL_SYNC_TIMER = null;
+let FL_CAL_SYNC_IN_FLIGHT = false;
+
+function flRandKey(prefix = "TF") {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const part = (len) => {
+    let s = "";
+    for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  };
+  return `${prefix}-${part(4)}-${part(4)}`;
+}
+
+function flEnsureCalKeys() {
+  let changed = false;
+  if (!FL_CAL_SYNC.writeKey) { FL_CAL_SYNC.writeKey = flRandKey("WR"); changed = true; }
+  if (!FL_CAL_SYNC.readKey) { FL_CAL_SYNC.readKey = flRandKey("RD"); changed = true; }
+  if (changed) flPersistCalSyncConfig();
+}
+
+function flPersistCalSyncConfig() {
+  idbSet(LS_FL_CAL_SYNC_KEY, FL_CAL_SYNC);
+  safeLsSet(LS_FL_CAL_SYNC_KEY, JSON.stringify(FL_CAL_SYNC));
+  flUpdateCalSyncBadges();
+}
+
+async function flLoadCalSyncConfig() {
+  let saved = null;
+  try { const r = await idbGet(LS_FL_CAL_SYNC_KEY); if (r && typeof r === "object") saved = r; } catch (e) {}
+  if (!saved) {
+    try { const r = safeLsGet(LS_FL_CAL_SYNC_KEY); if (r) saved = JSON.parse(r); } catch (e) {}
+  }
+  if (saved && typeof saved === "object") {
+    FL_CAL_SYNC = { ...FL_CAL_SYNC, ...saved };
+  }
+  flEnsureCalKeys();
+  flUpdateCalSyncBadges();
+  if (FL_CAL_SYNC.url && FL_CAL_SYNC.autoSync && FL_CAL_SYNC.dirty && navigator.onLine) {
+    flScheduleCalSync(1200);
+  }
+}
+
+function flGetCalSubUrl(overrideUrl = null, overrideReadKey = null) {
+  const base = String(overrideUrl !== null ? overrideUrl : (FL_CAL_SYNC.url || "")).trim();
+  if (!base) return "";
+  const rk = String(overrideReadKey !== null ? overrideReadKey : (FL_CAL_SYNC.readKey || "")).trim();
+  if (!rk) return base;
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}key=${encodeURIComponent(rk)}`;
+}
+
+function flIcsEsc(s) {
+  return String(s == null ? "" : s)
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function flBuildLiveIcs(opts = {}) {
+  const includeSunday = opts.includeSunday !== undefined ? Boolean(opts.includeSunday) : Boolean(FL_CAL_SYNC.includeSunday);
+  const includeUrgentOilKm = opts.includeUrgentOilKm !== undefined ? Boolean(opts.includeUrgentOilKm) : Boolean(FL_CAL_SYNC.includeUrgentOilKm);
+  const compName = MOBILE_SYNC_DEFAULTS.companyName || "Tető Felmérő";
+  const now = new Date();
+  const nowUtc = now.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const seq = Math.floor(Date.now() / 60000);
+  const todayIso = nnIsoDate(now);
+  const events = [];
+
+  if (includeSunday) {
+    const pad = n => String(n).padStart(2, "0");
+    let d = flFirstSundayOfMonth(now.getFullYear(), now.getMonth());
+    if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0)) {
+      d = flFirstSundayOfMonth(now.getFullYear(), now.getMonth() + 1);
+    }
+    const ymd = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    events.push([
+      "BEGIN:VEVENT",
+      "UID:teto-flotta-elso-vasarnap@tetofelmero.local",
+      `DTSTAMP:${nowUtc}`,
+      `SEQUENCE:${seq}`,
+      `DTSTART:${ymd}T090000`,
+      `DTEND:${ymd}T092000`,
+      "RRULE:FREQ=MONTHLY;BYDAY=1SU",
+      `SUMMARY:${flIcsEsc("🚐 Havi km-óra körbejárás (autók & utánfutók)")}`,
+      `DESCRIPTION:${flIcsEsc("Minden hónap első vasárnapja: nyisd meg a Tető Felmérő -> Flotta -> Körbejárás fület és írd be az autók km-állását!")}`,
+      "BEGIN:VALARM",
+      "TRIGGER:PT0M",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${flIcsEsc("Havi km-óra körbejárás!")}`,
+      "END:VALARM",
+      "END:VEVENT"
+    ].join("\r\n"));
+  }
+
+  const makeDayEvent = (uid, isoDate, summary, desc, alarms = ["-P30D", "-P7D", "-P1D"]) => {
+    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return;
+    const ymd = isoDate.replace(/-/g, "");
+    const nextD = nnParseIso(isoDate); nextD.setDate(nextD.getDate() + 1);
+    const ymdEnd = nnIsoDate(nextD).replace(/-/g, "");
+    const lines = [
+      "BEGIN:VEVENT",
+      `UID:${uid}@tetofelmero.local`,
+      `DTSTAMP:${nowUtc}`,
+      `SEQUENCE:${seq}`,
+      `DTSTART;VALUE=DATE:${ymd}`,
+      `DTEND;VALUE=DATE:${ymdEnd}`,
+      `SUMMARY:${flIcsEsc(summary)}`,
+      `DESCRIPTION:${flIcsEsc(desc)}`,
+    ];
+    for (const trig of alarms) {
+      const prefix = trig === "-P30D" ? "30 nap múlva: " : (trig === "-P7D" ? "7 nap múlva: " : (trig === "-P1D" ? "Holnap: " : ""));
+      lines.push(
+        "BEGIN:VALARM",
+        `TRIGGER:${trig}`,
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${flIcsEsc(prefix + summary)}`,
+        "END:VALARM"
+      );
+    }
+    lines.push("END:VEVENT");
+    events.push(lines.join("\r\n"));
+  };
+
+  for (const v of FL_VEHICLES) {
+    const label = `${v.plate}${v.name ? " (" + v.name + ")" : ""}`;
+    const drv = v.driver ? ` | Használó: ${v.driver}` : "";
+    if (v.motExpiry) {
+      makeDayEvent(
+        `mot-${v.id}`,
+        v.motExpiry,
+        `🔧 Műszaki lejár: ${label}`,
+        `Műszaki vizsga érvényességének vége – ${label}${drv}${v.notes ? " | " + v.notes : ""}`
+      );
+    }
+    if (v.vignetteType && v.vignetteType !== "none" && v.vignetteExpiry) {
+      const scope = v.vignetteType === "national" ? "Országos" : ((v.vignetteCounties || []).join(", ") || "Vármegyei");
+      makeDayEvent(
+        `vig-${v.id}`,
+        v.vignetteExpiry,
+        `🛣️ Éves matrica lejár: ${label}`,
+        `${v.vignetteCat || ""} ${scope} éves autópálya-matrica lejárata – ${label}${drv}`
+      );
+    }
+    if (v.kind !== "trailer") {
+      if (v.lastOilDate) {
+        const nextOil = flAddMonths(v.lastOilDate, v.oilIntervalMonths || 12);
+        makeDayEvent(
+          `oil-date-${v.id}`,
+          nextOil,
+          `🛢️ Olajcsere (idő): ${label}`,
+          `Éves olajcsere határidő – ${label}${drv}${v.currentKm ? " | Utolsó leolvasott km: " + flFmtKm(v.currentKm) : ""}`,
+          ["-P30D", "-P7D"]
+        );
+      }
+      if (includeUrgentOilKm) {
+        const ev = flEvalVehicle(v);
+        if (ev.oil && ev.oil.remKm !== null && ev.oil.remKm <= 1500) {
+          const kmMsg = ev.oil.remKm <= 0
+            ? `TÚLFUTVA ${flFmtKm(Math.abs(ev.oil.remKm))}`
+            : `még ${flFmtKm(ev.oil.remKm)}`;
+          makeDayEvent(
+            `oil-km-${v.id}`,
+            todayIso,
+            `🛢️ OLAJCSERE (km): ${label} – ${kmMsg}`,
+            `Km-óra alapú olajcsere riasztás – ${label}${drv} | ${ev.oil.sub}`,
+            ["PT8H"]
+          );
+        }
+      }
+    }
+  }
+
+  const calLines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Teto Felmero//Flotta Live//HU",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${flIcsEsc("🚐 " + compName + " – Flotta")}`,
+    "X-WR-TIMEZONE:Europe/Budapest",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
+    "X-PUBLISHED-TTL:PT1H",
+    ...events,
+    "END:VCALENDAR"
+  ];
+  return { ics: calLines.join("\r\n") + "\r\n", count: events.length };
+}
+
+function flGenerateGasCode(writeKey, readKey) {
+  const wk = JSON.stringify(String(writeKey || FL_CAL_SYNC.writeKey || ""));
+  const rk = JSON.stringify(String(readKey || FL_CAL_SYNC.readKey || ""));
+  return [
+    "// Tető Felmérő – Élő Flotta Naptár (Google Apps Script, v9.55)",
+    "// Telepítés: script.google.com -> Új projekt -> beilleszt -> Üzembe helyezés -> Webalkalmazás (Saját magam / Bárki)",
+    `const WRITE_KEY = ${wk};`,
+    `const READ_KEY  = ${rk};`,
+    "",
+    "function doGet(e) {",
+    "  const p = (e && e.parameter) ? e.parameter : {};",
+    "  if (READ_KEY && p.key !== READ_KEY) {",
+    '    return ContentService.createTextOutput("Hibas vagy hianyzo olvasasi kulcs (key).")',
+    "      .setMimeType(ContentService.MimeType.TEXT);",
+    "  }",
+    '  if (p.ping === "1") {',
+    "    const props = PropertiesService.getScriptProperties();",
+    "    return jsonOut_({",
+    "      ok: true,",
+    '      updatedAt: props.getProperty("ICS_UPDATED_AT") || "",',
+    '      events: Number(props.getProperty("ICS_EVENTS") || 0)',
+    "    });",
+    "  }",
+    "  const ics = readStoredIcs_() || [",
+    '    "BEGIN:VCALENDAR",',
+    '    "VERSION:2.0",',
+    '    "PRODID:-//Teto Felmero//Flotta Live//HU",',
+    '    "X-WR-CALNAME:Flotta Naptar",',
+    '    "END:VCALENDAR"',
+    '  ].join("\\r\\n");',
+    "  return ContentService.createTextOutput(ics)",
+    "    .setMimeType(ContentService.MimeType.ICAL);",
+    "}",
+    "",
+    "function doPost(e) {",
+    "  try {",
+    '    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "";',
+    "    const data = JSON.parse(raw);",
+    "    if (!data || data.writeKey !== WRITE_KEY) {",
+    '      return jsonOut_({ ok: false, error: "Hibás írási kulcs (WRITE_KEY)." });',
+    "    }",
+    '    if (typeof data.ics !== "string" || data.ics.indexOf("BEGIN:VCALENDAR") === -1) {',
+    '      return jsonOut_({ ok: false, error: "Érvénytelen .ics adat." });',
+    "    }",
+    "    const ts = data.updatedAt || new Date().toISOString();",
+    "    const evCnt = Number(data.events || 0);",
+    "    saveStoredIcs_(data.ics, ts, evCnt);",
+    "    return jsonOut_({ ok: true, updatedAt: ts, events: evCnt, bytes: data.ics.length });",
+    "  } catch (err) {",
+    "    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });",
+    "  }",
+    "}",
+    "",
+    "function saveStoredIcs_(ics, updatedAt, eventsCount) {",
+    "  const props = PropertiesService.getScriptProperties();",
+    '  const oldChunks = Number(props.getProperty("ICS_CHUNKS") || 0);',
+    "  const chunkSize = 4000;",
+    "  const count = Math.max(1, Math.ceil(ics.length / chunkSize));",
+    "  const toSet = {",
+    "    ICS_CHUNKS: String(count),",
+    "    ICS_UPDATED_AT: String(updatedAt),",
+    "    ICS_EVENTS: String(eventsCount)",
+    "  };",
+    "  for (let i = 0; i < count; i++) {",
+    '    toSet["ICS_" + i] = ics.slice(i * chunkSize, (i + 1) * chunkSize);',
+    "  }",
+    "  props.setProperties(toSet, false);",
+    "  for (let i = count; i < oldChunks; i++) {",
+    '    props.deleteProperty("ICS_" + i);',
+    "  }",
+    "}",
+    "",
+    "function readStoredIcs_() {",
+    "  const props = PropertiesService.getScriptProperties();",
+    '  const count = Number(props.getProperty("ICS_CHUNKS") || 0);',
+    '  if (count <= 0) return "";',
+    '  let out = "";',
+    "  for (let i = 0; i < count; i++) {",
+    '    out += (props.getProperty("ICS_" + i) || "");',
+    "  }",
+    "  return out;",
+    "}",
+    "",
+    "function jsonOut_(obj) {",
+    "  return ContentService.createTextOutput(JSON.stringify(obj))",
+    "    .setMimeType(ContentService.MimeType.JSON);",
+    "}",
+  ].join("\n");
+}
+
+function flFmtSyncTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}. ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function flUpdateCalSyncBadges() {
+  const topPill = document.getElementById("flCalSyncPill");
+  const cardBadge = document.getElementById("flCardSyncBadge");
+  const sumBox = document.getElementById("flCalSyncSummaryBox");
+  const setupBtn = document.getElementById("flCalSetupOpenBtn");
+  const actBtns = document.getElementById("flCalActiveBtns");
+  const cfgBtn2 = document.getElementById("flCalConfigBtn2");
+
+  const hasUrl = Boolean(FL_CAL_SYNC.url && FL_CAL_SYNC.url.trim());
+  let cls = "fl-sync-pill";
+  let txt = "☁️ Naptár: nincs";
+  let badgeTxt = "Nincs beállítva";
+
+  if (hasUrl) {
+    if (FL_CAL_SYNC_IN_FLIGHT) {
+      cls += " pending";
+      txt = "⏳ Szinkron...";
+      badgeTxt = "Szinkronizálás...";
+    } else if (FL_CAL_SYNC.lastSyncError) {
+      cls += " err";
+      txt = "⚠️ Naptár hiba";
+      badgeTxt = "Szinkron hiba";
+    } else if (FL_CAL_SYNC.dirty) {
+      cls += " pending";
+      txt = "⏳ Várakozik";
+      badgeTxt = "Szinkron várakozik";
+    } else if (FL_CAL_SYNC.lastSyncAt) {
+      cls += " ok";
+      txt = "☁️ Élő naptár ✓";
+      badgeTxt = "Szinkronizálva ✓";
+    } else {
+      cls += " pending";
+      txt = "☁️ Naptár kész";
+      badgeTxt = "Szinkronra kész";
+    }
+  }
+
+  if (topPill) { topPill.className = cls; topPill.textContent = txt; }
+  if (cardBadge) { cardBadge.className = cls; cardBadge.textContent = badgeTxt; }
+  if (setupBtn) setupBtn.style.display = hasUrl ? "none" : "inline-flex";
+  if (actBtns) actBtns.style.display = hasUrl ? "grid" : "none";
+  if (cfgBtn2) cfgBtn2.style.display = hasUrl ? "inline-flex" : "none";
+
+  if (sumBox) {
+    if (!hasUrl) {
+      sumBox.style.display = "none";
+    } else {
+      sumBox.style.display = "block";
+      const tStr = flFmtSyncTime(FL_CAL_SYNC.lastSyncAt);
+      const errHtml = FL_CAL_SYNC.lastSyncError
+        ? `<div style="color:var(--danger);font-weight:800;margin-top:4px;">⚠️ ${esc(FL_CAL_SYNC.lastSyncError)}</div>`
+        : "";
+      const dirtyHtml = FL_CAL_SYNC.dirty && !FL_CAL_SYNC_IN_FLIGHT
+        ? `<div style="color:#B45309;font-weight:700;margin-top:3px;">⏳ Offline változás vár feltöltésre — netközelben magától frissül.</div>`
+        : "";
+      sumBox.innerHTML = `
+        <div><strong>Utolsó szinkron:</strong> ${tStr ? esc(tStr) + " (" + Number(FL_CAL_SYNC.lastSyncEvents || 0) + " esemény)" : "még nem futott"}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Automatikus szinkron: <strong>${FL_CAL_SYNC.autoSync ? "BE" : "KI"}</strong> · Havi 1. vasárnap: <strong>${FL_CAL_SYNC.includeSunday ? "BE" : "KI"}</strong></div>
+        ${dirtyHtml}${errHtml}`;
+    }
+  }
+}
+
+function flScheduleCalSync(delayMs = 1600) {
+  if (!FL_CAL_SYNC.url || !FL_CAL_SYNC.autoSync) return;
+  clearTimeout(FL_CAL_SYNC_TIMER);
+  FL_CAL_SYNC_TIMER = setTimeout(() => {
+    if (navigator.onLine) flPushLiveCalendar({ silent: true });
+  }, delayMs);
+}
+
+async function flPushLiveCalendar({ silent = false } = {}) {
+  const url = String(FL_CAL_SYNC.url || "").trim();
+  if (!url) {
+    if (!silent) toast("Előbb add meg a Google Script URL-t a beállításokban!", "warn");
+    return false;
+  }
+  if (!navigator.onLine) {
+    FL_CAL_SYNC.dirty = true;
+    flPersistCalSyncConfig();
+    if (!silent) toast("Offline mód — amint lesz net, automatikusan frissül a naptár!", "warn");
+    return false;
+  }
+  if (FL_CAL_SYNC_IN_FLIGHT) {
+    FL_CAL_SYNC.dirty = true;
+    return false;
+  }
+
+  FL_CAL_SYNC_IN_FLIGHT = true;
+  FL_CAL_SYNC.dirty = false;
+  flUpdateCalSyncBadges();
+
+  const { ics, count } = flBuildLiveIcs();
+  const updatedAt = new Date().toISOString();
+  const payload = JSON.stringify({
+    writeKey: FL_CAL_SYNC.writeKey,
+    ics,
+    events: count,
+    updatedAt,
+  });
+
+  try {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: payload,
+      redirect: "follow",
+    });
+    const text = await resp.text();
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch (e) {}
+    if (!resp.ok || !parsed || parsed.ok !== true) {
+      const msg = (parsed && parsed.error)
+        ? parsed.error
+        : `HTTP ${resp.status} — ellenőrizd, hogy a .../exec címet adtad-e meg, és „Bárki” hozzáféréssel lett-e közzétéve!`;
+      throw new Error(msg);
+    }
+    FL_CAL_SYNC.lastSyncAt = updatedAt;
+    FL_CAL_SYNC.lastSyncEvents = count;
+    FL_CAL_SYNC.lastSyncError = "";
+    FL_CAL_SYNC_IN_FLIGHT = false;
+    flPersistCalSyncConfig();
+    if (!silent) toast(`☁️ Élő naptár frissítve (${count} esemény)!`);
+    if (FL_CAL_SYNC.dirty) flScheduleCalSync(1000);
+    return true;
+  } catch (err) {
+    FL_CAL_SYNC.lastSyncError = String(err && err.message ? err.message : err);
+    FL_CAL_SYNC.dirty = true;
+    FL_CAL_SYNC_IN_FLIGHT = false;
+    flPersistCalSyncConfig();
+    if (!silent) toast("Szinkron hiba: " + FL_CAL_SYNC.lastSyncError, "err");
+    return false;
+  }
+}
+
+function flOpenCalSyncModal() {
+  flEnsureCalKeys();
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); };
+  setV("flCalUrlInp", FL_CAL_SYNC.url || "");
+  setV("flCalWriteKeyInp", FL_CAL_SYNC.writeKey || "");
+  setV("flCalReadKeyInp", FL_CAL_SYNC.readKey || "");
+  const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+  setC("flCalAutoChk", FL_CAL_SYNC.autoSync);
+  setC("flCalSunChk", FL_CAL_SYNC.includeSunday);
+  setC("flCalOilKmChk", FL_CAL_SYNC.includeUrgentOilKm);
+  const resBox = document.getElementById("flCalTestResultBox");
+  if (resBox) resBox.style.display = "none";
+  flRefreshGasCodeAndPreview();
+  document.getElementById("fleetCalSyncModal")?.classList.add("open");
+}
+
+function flCloseCalSyncModal() {
+  document.getElementById("fleetCalSyncModal")?.classList.remove("open");
+}
+
+function flRefreshGasCodeAndPreview() {
+  const wk = (document.getElementById("flCalWriteKeyInp")?.value || FL_CAL_SYNC.writeKey || "").trim();
+  const rk = (document.getElementById("flCalReadKeyInp")?.value || FL_CAL_SYNC.readKey || "").trim();
+  const pre = document.getElementById("flGasCodePreview");
+  if (pre) pre.value = flGenerateGasCode(wk, rk);
+  flRefreshSubUrlPreview();
+}
+
+function flRefreshSubUrlPreview() {
+  const url = (document.getElementById("flCalUrlInp")?.value || "").trim();
+  const rk = (document.getElementById("flCalReadKeyInp")?.value || FL_CAL_SYNC.readKey || "").trim();
+  const card = document.getElementById("flCalSubUrlCard");
+  const txt = document.getElementById("flCalSubUrlText");
+  const full = flGetCalSubUrl(url, rk);
+  if (card) card.style.display = full ? "block" : "none";
+  if (txt) txt.textContent = full;
+}
+
+function flRegenerateCalKeys() {
+  if (!confirm("Új titkos kulcsokat generálsz?\n\nUtána a Google Script kódot is frissíteni kell a script.google.com oldalon!")) return;
+  document.getElementById("flCalWriteKeyInp").value = flRandKey("WR");
+  document.getElementById("flCalReadKeyInp").value = flRandKey("RD");
+  flRefreshGasCodeAndPreview();
+  toast("🎲 Új kulcsok elkészültek — másold ki az új Script kódot!");
+}
+
+async function flCopyGasCode() {
+  flRefreshGasCodeAndPreview();
+  const code = document.getElementById("flGasCodePreview")?.value || flGenerateGasCode();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(code);
+      toast("📋 Google Script kód vágólapra másolva!");
+      return;
+    }
+  } catch (e) {}
+  const ta = document.getElementById("flGasCodePreview");
+  if (ta) {
+    const det = ta.closest("details");
+    if (det) det.open = true;
+    ta.focus(); ta.select();
+    try { document.execCommand("copy"); toast("📋 Kód kimásolva!"); return; } catch (e) {}
+  }
+  toast("Nyisd le a Script kód mezőt és másold ki kézzel!", "warn");
+}
+
+async function flShareGasCode() {
+  flRefreshGasCodeAndPreview();
+  const code = document.getElementById("flGasCodePreview")?.value || flGenerateGasCode();
+  const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+  await nnDownloadOrShareBlob(blob, "flotta_naptar_google_script.txt", "Flotta Élő Naptár – Google Apps Script", "Illeszd be a script.google.com oldalon!");
+}
+
+async function flSaveAndTestCalSync() {
+  const url = (document.getElementById("flCalUrlInp")?.value || "").trim();
+  const wk = (document.getElementById("flCalWriteKeyInp")?.value || "").trim();
+  const rk = (document.getElementById("flCalReadKeyInp")?.value || "").trim();
+  const resBox = document.getElementById("flCalTestResultBox");
+
+  if (url && !/^https:\/\/script\.google\.com\/macros\//i.test(url)) {
+    toast("⚠️ Nem Google Apps Script webcímnek tűnik (https://script.google.com/macros/s/.../exec)!", "warn");
+  }
+  if (url && /\/dev(\?|$)/i.test(url)) {
+    toast("⚠️ A /dev teszt-címet másoltad ki — a /exec éles címet használd!", "warn");
+    return;
+  }
+
+  FL_CAL_SYNC.url = url;
+  if (wk) FL_CAL_SYNC.writeKey = wk;
+  if (rk) FL_CAL_SYNC.readKey = rk;
+  FL_CAL_SYNC.autoSync = Boolean(document.getElementById("flCalAutoChk")?.checked);
+  FL_CAL_SYNC.includeSunday = Boolean(document.getElementById("flCalSunChk")?.checked);
+  FL_CAL_SYNC.includeUrgentOilKm = Boolean(document.getElementById("flCalOilKmChk")?.checked);
+  FL_CAL_SYNC.lastSyncError = "";
+  flPersistCalSyncConfig();
+  flRefreshSubUrlPreview();
+
+  if (!url) {
+    toast("Élő naptár szinkron kikapcsolva (üres URL).", "warn");
+    flCloseCalSyncModal();
+    return;
+  }
+
+  const btn = document.getElementById("flCalSaveTestBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Szinkronizálás..."; }
+  const ok = await flPushLiveCalendar({ silent: true });
+  if (btn) { btn.disabled = false; btn.textContent = "💾 Mentés & Szinkron"; }
+
+  if (resBox) {
+    resBox.style.display = "block";
+    if (ok) {
+      resBox.style.borderColor = "#15803D";
+      resBox.innerHTML = `<strong style="color:var(--green);">✅ Sikeres kapcsolat és szinkron!</strong><br>${FL_CAL_SYNC.lastSyncEvents} esemény feltöltve a Google naptár linkre. Most már kimásolhatod felülről az iPhone / Apa feliratkozási linket!`;
+      toast(`✅ Élő naptár aktív (${FL_CAL_SYNC.lastSyncEvents} esemény)!`);
+    } else {
+      resBox.style.borderColor = "#DC2626";
+      resBox.innerHTML = `<strong style="color:var(--danger);">❌ Szinkron hiba:</strong><br>${esc(FL_CAL_SYNC.lastSyncError || "Ismeretlen hiba")}`;
+      toast("Szinkron hiba — ellenőrizd az URL-t és a kulcsot!", "err");
+    }
+  }
+}
+
+async function flCopyOrShareSubUrl(preferShare = false) {
+  const url = flGetCalSubUrl();
+  if (!url) { toast("Előbb állítsd be a Google Script URL-t!", "warn"); return; }
+  if (preferShare && navigator.share) {
+    try {
+      await navigator.share({
+        title: "🚐 Flotta Élő Naptár (Műszaki, Olaj, Matrica)",
+        text: "Előfizetett naptár link iPhone / Google Naptárba (automatikusan frissül):",
+        url,
+      });
+      toast("📤 Naptár link megosztva!");
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      toast("📋 Feliratkozási naptár URL vágólapra másolva!");
+      return;
+    }
+  } catch (e) {}
+  prompt("Másold ki az élő naptár linket:", url);
+}
+
+window.addEventListener("online", () => {
+  if (FL_CAL_SYNC.url && FL_CAL_SYNC.autoSync && FL_CAL_SYNC.dirty) {
+    flScheduleCalSync(1000);
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && FL_CAL_SYNC.url && FL_CAL_SYNC.autoSync && FL_CAL_SYNC.dirty && navigator.onLine) {
+    flScheduleCalSync(1000);
+  }
+});
+
+// ===== INDÍTÁS (v9.55 Terepi + Napi Napló + Flotta) =====
 (async function initMobileApp() {
   const t0 = Date.now();
   setSplash(25, "Tárhely betöltése...");
